@@ -22,11 +22,35 @@ print_message() {
 }
 
 # Fonction pour afficher un titre de section
+# print_section() {
+#     local title=$1
+#     echo
+#     print_message $BOLD "╔════════════════════════════════════════════════════════════════════════════════╗"
+#     printf "${BOLD}║ %-78s ║${NC}\n" "$title"
+#     print_message $BOLD "╚════════════════════════════════════════════════════════════════════════════════╝"
+# }
+# Fonction pour afficher un titre de section
 print_section() {
     local title=$1
+    local box_width=80
+
+    # Compter le nombre d'emojis (ils prennent 2 colonnes au lieu d'1)
+    local emoji_count=$(echo "$title" | grep -o "[🔍📦🔒📱🔄🔧📋💾⚠️📊🎉💡✓✗]" | wc -l)
+
+    # Longueur du texte
+    local title_length=${#title}
+
+    # Ajuster le padding : chaque emoji ajoute une colonne supplémentaire
+    local padding=$((box_width - title_length + emoji_count - 4))
+
+
     echo
     print_message $BOLD "╔════════════════════════════════════════════════════════════════════════════════╗"
-    printf "${BOLD}║ %-78s ║${NC}\n" "$title"
+
+    # Construire la ligne avec le titre
+    local spaces=$(printf '%*s' "$padding" '')
+    printf "${BOLD}║ %s%s ║${NC}\n" "$title" "$spaces"
+
     print_message $BOLD "╚════════════════════════════════════════════════════════════════════════════════╝"
 }
 
@@ -134,9 +158,9 @@ check_snap_updates() {
     fi
 
     # Obtenir la liste des snaps à mettre à jour
-    snap_list=$(snap refresh --list 2>/dev/null)
+    snap_list=$(snap refresh --list 2>/dev/null | tail -n +2)
 
-    if [ $? -ne 0 ] || [ -z "$snap_list" ]; then
+    if [ -z "$snap_list" ]; then
         print_message $GREEN "✓ Aucune mise à jour Snap disponible"
         return 0
     fi
